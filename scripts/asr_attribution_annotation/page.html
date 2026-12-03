@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听音标注 · idea1</title>
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--ink:#1c2939;--muted:#5d697a;--line:#dae0e8;--accent:#2657b8;--soft:#edf3ff;--ok:#166653}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}button,select,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:8px 14px;background:white;color:var(--ink)}button:hover{border-color:var(--accent);background:var(--soft)}button:disabled{opacity:.45;cursor:default}button.primary{color:white;background:var(--accent);border-color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #92b4ff;outline-offset:2px}header{background:#fff;border-bottom:1px solid var(--line);padding:22px max(24px,calc((100vw - 1220px)/2));}h1{font-size:25px;line-height:1.25;margin:0 0 7px}p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:13px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}.savebar{margin-top:15px;gap:8px}.badge{display:inline-block;padding:3px 9px;border-radius:20px;background:var(--soft);font-size:13px;color:var(--accent)}#notice{padding:10px 14px;background:#edf8f4;border:1px solid #b8d9ce;border-radius:8px;margin:12px 0;white-space:pre-wrap}#notice.error{background:#fff3e9;border-color:#e7c7a5;color:#7c4513}.layout{max-width:1268px;padding:24px;margin:auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px}aside,.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px}aside{align-self:start;position:sticky;top:16px;max-height:88vh;overflow:auto}.card{margin-bottom:16px}select,input[type=text],textarea{border:1px solid var(--line);border-radius:7px;padding:8px;background:#fff;color:var(--ink)}select{max-width:100%}aside select,aside input{width:100%;margin:8px 0}#list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}#list button{padding:6px 0;font-size:13px}#list button.active{border:2px solid var(--accent);font-weight:700}#list button.confirmed{background:#e6f5ee;color:var(--ok)}#list button.draft{background:#fff5d8;color:#765820}progress{width:100%;height:10px;accent-color:var(--ok)}.title{font-weight:650;font-size:17px;margin-bottom:10px}.candidates{display:grid;grid-template-columns:1fr 1fr;gap:14px}.candidate{min-width:0;background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:16px}.sentence{font-size:20px;line-height:1.95;overflow-wrap:anywhere;margin:12px 0}mark{background:#ffeb9d;color:inherit;border-radius:3px;padding:2px 1px}.empty{font-size:15px;border:1px dashed #b5881b;padding:3px 5px}.options{display:grid;gap:7px}.option{display:block;padding:8px 10px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:#fff}.option:has(input:checked){border-color:var(--accent);background:var(--soft)}input[type=radio],input[type=checkbox]{accent-color:var(--accent);margin-right:7px}#tags{display:flex;flex-wrap:wrap;gap:8px}#tags label{padding:4px 9px;border:1px solid var(--line);border-radius:6px}textarea{width:100%;min-height:85px;resize:vertical}audio{width:100%;margin:10px 0}#decision{font-size:19px;font-weight:650;color:var(--accent)}.warning{padding:10px 12px;background:#fff7df;border-radius:7px;color:#715213;margin:10px 0}details summary{cursor:pointer;color:var(--accent)}details p{max-width:900px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}#candidateId{overflow-wrap:anywhere}#storageStatus{font-size:13px}#jump{max-width:120px}.legend{margin-top:10px;font-size:12px}.legend span{margin-right:9px}footer{max-width:1220px;margin:0 auto 25px;padding:0 24px;color:var(--muted);font-size:13px}@media(max-width:800px){.layout{display:block;padding:12px}aside{position:static;max-height:230px;margin-bottom:16px}#list{grid-template-columns:repeat(12,1fr)}.candidates{grid-template-columns:1fr}header{padding:18px}.sentence{font-size:19px}}[hidden]{display:none!important}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}.detail-grid label{display:block}.detail-grid select,.detail-grid input{display:block;width:100%;margin-top:6px}.detail-grid .hint{display:block;color:var(--muted);font-size:13px;font-weight:normal}.detail-grid textarea{min-height:70px;margin-top:6px}#list button.needs_supplement{background:#fff5d8;color:#765820}@media(max-width:800px){.detail-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="row spread"><div><h1>听音标注 <span class="muted">/ idea1</span></h1><div class="muted">听原音频，分别判断高亮差异是否符合发音。可以两者都符合、两者都不符合，也可以听不确定。</div></div><span class="badge">离线可用 · 音频已内嵌</span></div>
+<div class="row savebar">
+<button id="exportJson" class="primary">保存标注 JSON</button><button id="exportHtml">保存完整 HTML（含进度）</button><button id="importJson">导入已有标注</button><input id="importFile" type="file" accept=".json,application/json" hidden>
+<label class="small">标注人 <input id="annotator" type="text" maxlength="300" placeholder="姓名或代号（可选）" style="width:150px"></label><span id="storageStatus" role="status"></span>
+</div>
+<p class="small muted">浏览器会尝试自动暂存。请用“保存标注 JSON”把结果下载到文件；换电脑或浏览器后可导入继续。保存完整 HTML 可把音频和进度一起带走，约 29 MB。</p>
+<details><summary>标注说明与保存方法</summary>
+<p>每条只判断黄色高亮的局部差异，句子其他部分用作上下文。如果此处显示“∅”，表示该候选在这个位置没有文字：判断不写这个字是否符合你听到的声音。完整音频可能包含其他差异，不要把它们算到本条。</p>
+<p>两侧问题各自选择“是／否／无法确定”，最终标签由程序自动派生，不能手选。任何一侧无法确定、另一侧也已回答时，程序归纳为不确定；未回答仍保留空值。</p>
+<p>例如“他/她”发音相同且音频确实说了 tā，可两侧都选“是”。“张莉/张力”若共同读音符合原音频，也可两侧选“是”，另记录“人名同音无法确定字形”和外部身份需求。字形或身份未知不等同于声音听不清；不能凭文字通顺度或猜测身份强选。</p>
+<p>A/B 来源顺序已按样本固定随机化，标注界面隐藏参考转写与 ASR 身份、模型分数和自动标签。刷新或重新导入不会左右互换；导出结果保存实际 reference/hypothesis 对应关系。</p>
+<p>“确认本条并继续”用于区分已完成和草稿，选项改变后会回到草稿。JSON 会保留草稿与已确认项。浏览器下载不会直接改写服务器上的原 CSV；完成后提供保存的 JSON 即可。完整 HTML 副本也能继续标注。若浏览器要求允许多次下载，请允许本页下载。</p>
+</details>
+<div id="notice" role="status" hidden></div>
+</header>
+<main class="layout">
+<aside>
+<div class="title">标注进度</div><div id="counts"></div><progress id="progress" max="120" value="0"></progress>
+<label class="small" for="filter">显示样本</label><select id="filter"><option value="all">全部</option><option value="pending">未确认 / 待补充</option><option value="confirmed">已确认</option><option value="supplement">旧版待补充</option><option value="uncertain">已判断为不确定</option><option value="second_review">需第二人复核 / 待定</option></select>
+<label class="small" for="search">查找编号或文字</label><input id="search" type="text" placeholder="序号 / 文字 / 样本 ID">
+<div class="legend"><span>绿色：已确认</span><span>黄色：草稿</span></div><div id="list" aria-label="选择样本"></div><div id="listEmpty" class="small muted" hidden>没有符合筛选条件的样本。</div>
+</aside>
+<section>
+<div class="row spread" style="margin-bottom:10px"><div class="row"><span id="position" class="badge"></span><span id="recordStatus"></span></div><span class="small muted">A/B 来源隐藏 · 顺序固定随机化</span></div>
+<div class="card">
+<div class="row spread"><div class="title">1. 听原音频</div><span id="duration" class="small muted"></span></div>
+<audio id="audio" controls preload="none"></audio>
+<div class="row"><button id="replay">从头播放</button><label>速度 <select id="speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option></select></label><span class="small muted">播放的是整段音频；声音不会上传。</span></div>
+<div id="multiDifference" class="warning" hidden></div><div id="candidateId" class="small muted" style="margin-top:10px"></div>
+</div>
+<div class="card">
+<div class="title">2. 独立回答两个问题</div>
+<div class="candidates"><div class="candidate"><strong id="labelA">候选 A</strong><div id="textA" class="sentence"></div><p>问题 1：原始音频是否支持候选 A 的高亮内容？</p><div id="optionsA" class="options"></div></div><div class="candidate"><strong id="labelB">候选 B</strong><div id="textB" class="sentence"></div><p>问题 2：原始音频是否支持候选 B 的高亮内容？</p><div id="optionsB" class="options"></div></div></div>
+<div class="row" style="margin-top:14px"><span>程序自动归纳：</span><span id="decision">等待两侧判断</span></div>
+<p class="small muted">由两侧回答派生，不需要选择最终五分类。人名身份或同音字形的疑问请另外记录在下方。</p>
+</div>
+<div class="card">
+<div class="title">3. 记录听音证据与不确定原因</div>
+<label for="audibility">高亮部分的可辨认程度 <span class="muted small">（必填）</span></label>
+<select id="audibility" style="margin:8px 0 15px;display:block"><option value="">请选择</option><option value="CLEAR">清楚可辨</option><option value="PARTIAL">部分不清楚</option><option value="UNINTELLIGIBLE">难以辨认</option></select>
+<div class="detail-grid">
+<label for="heard_content">实际听到的内容 <span class="hint">可只写目标词；听不清可留空，不要照抄候选猜测。</span><textarea id="heard_content" maxlength="20000" placeholder="例如：说的是“十五万”"></textarea></label>
+<label for="heard_pronunciation">实际听到的读音 <span class="hint">可填拼音、声调或近似读音；可选。</span><textarea id="heard_pronunciation" maxlength="20000" placeholder="例如：zhang1 li4，声音不能区分字形"></textarea></label>
+<label for="accent_present">是否存在口音 / 方言？<select id="accent_present"><option value="">请选择</option><option value="YES">是</option><option value="NO">否</option><option value="UNCERTAIN">无法确定</option></select></label>
+<label for="accent_description">口音 / 方言说明 <span class="hint">按实际听音填写，不确定具体地区可只描述特征。</span><input id="accent_description" type="text" maxlength="20000" placeholder="可选，例如：平翘舌不分；地区不确定"></label>
+<label for="needs_context">是否需要上下文辅助判断？<span class="hint">包括当前句子的前后文或更长上下文，可在备注说明。</span><select id="needs_context"><option value="">请选择</option><option value="YES">是</option><option value="NO">否</option><option value="UNCERTAIN">无法确定</option></select></label>
+<label for="needs_external_identity">是否需要外部实体身份信息？<span class="hint">例如人名名单、通讯录或机构资料。</span><select id="needs_external_identity"><option value="">请选择</option><option value="YES">是</option><option value="NO">否</option><option value="UNCERTAIN">无法确定</option></select></label>
+<label for="name_homophone_ambiguity">是否因人名同音而无法确定字形？<span class="hint">非人名差异选“否”；这与音频支持判断分开记录。</span><select id="name_homophone_ambiguity"><option value="">请选择</option><option value="YES">是</option><option value="NO">否</option><option value="UNCERTAIN">无法确定</option></select></label>
+<label for="annotator_confidence">对本条听音判断的置信程度<span class="hint">是你对自己判断的把握，包括“确实无法判断”。</span><select id="annotator_confidence"><option value="">请选择</option><option value="HIGH">高 — 判断较有把握</option><option value="MEDIUM">中 — 有一定疑问</option><option value="LOW">低 — 把握较小</option></select></label>
+<label for="second_review_required">是否需要第二人复核？<select id="second_review_required"><option value="">请选择</option><option value="YES">是</option><option value="NO">否</option><option value="UNCERTAIN">无法确定</option></select></label>
+<label for="second_review_reason">第二人复核原因 <span class="hint">可选，用于说明需要复听什么。</span><textarea id="second_review_reason" maxlength="20000" placeholder="例如：不熟悉此方言，想请另一位确认声调"></textarea></label>
+</div>
+<p class="small muted">以上选择项需填写，无法判断可选“无法确定”；实际内容、读音和说明文字可留空。不会预填“否”，也不会根据这些信息改写两侧支持判断。</p>
+<div style="margin-bottom:8px">现象标签 <span class="small muted">（可选、多选；按听音结果填写）</span></div><div id="tags"></div>
+<label for="notes" style="display:block;margin-top:14px">备注 <span class="small muted">（可填听到的词、读音、疑问）</span></label><textarea id="notes" maxlength="20000" placeholder="例如：音频说的是……；两种字形声音无法区分。"></textarea>
+<label style="display:block;margin-top:12px"><input id="reviewed" type="checkbox">我已听音并复核本条高亮差异</label>
+</div>
+<div class="bottom"><div class="row"><button id="previous">上一条</button><button id="next">下一条</button></div><button id="confirm" class="primary">确认本条并继续</button></div>
+<p class="small muted">下一条只切换样本，不会自动确认。快捷键：非输入状态下 ← / → 切换，空格播放或暂停。</p>
+</section>
+</main>
+<footer>只保存人工标注，不改原始音频、reference、hypothesis 或已有模型预测。未标注项保留空值。</footer>
+<script id="dataset" type="application/json">__DATASET__</script>
+<script id="saved-state" type="application/json">null</script>
+<script>__CORE__</script>
+<script>__APP__</script>
+</body>
+</html>

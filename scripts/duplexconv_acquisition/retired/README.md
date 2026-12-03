@@ -1,0 +1,1 @@
+These controllers depended on the retired frozen inference cache. Kept as historical source only; do not use for new runs. Use the CoreSpeech delivery runner with a fresh output directory. Historical processed data remain unchanged.

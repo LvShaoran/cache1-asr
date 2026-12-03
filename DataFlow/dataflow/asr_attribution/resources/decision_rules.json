@@ -1,0 +1,11 @@
+{
+  "version": "verbatim-audio-v1",
+  "priority": ["audio_unavailable", "low_confidence", "evidence_conflict", "reference_only", "hypothesis_only", "neither_compatible", "both_compatible", "uncertain"],
+  "mappings": {
+    "reference_only": {"attribution":"ASR_CONTENT_ERROR","content_fidelity":"CONTRADICTED"},
+    "hypothesis_only": {"attribution":"REFERENCE_ERROR","content_fidelity":"SUPPORTED"},
+    "neither_compatible": {"attribution":"BOTH_REFERENCE_AND_ASR_WRONG","content_fidelity":"CONTRADICTED"},
+    "both_compatible": {"attribution":"AUDIO_UNDERDETERMINED","content_fidelity":"UNDERDETERMINED"}
+  },
+  "notes": "Reference errors never cancel hypothesis errors. Text semantic equivalence and homophony alone cannot establish audio compatibility. Threshold is a configurable development default, not calibrated probability."
+}

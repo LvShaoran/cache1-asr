@@ -1,0 +1,16 @@
+# Local credentials and generated data
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.venv/
+.cache/
+outputs/
+datasets/
+evidence/
+*.wav
+*.flac
+*.mp3
+*.tar
+*.zip

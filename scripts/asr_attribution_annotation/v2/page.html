@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>idea1 原120条 · 两阶段复标 v2</title>
+<style>
+:root{--ink:#203449;--muted:#5c6d7e;--line:#d8e1eb;--accent:#245cb5;--bg:#f2f5f9}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}header{background:white;padding:22px max(20px,calc((100vw - 1280px)/2));border-bottom:1px solid var(--line)}h1{font-size:25px;margin:0 0 8px}h2{font-size:21px;margin:0 0 12px}h3{font-size:18px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.small{font-size:13px}button,input,textarea{font:inherit}button{background:white;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}.primary{background:var(--accent);border-color:var(--accent);color:white}input[type=text],input[type=number],textarea{border:1px solid var(--line);border-radius:7px;padding:8px;background:white;max-width:100%}textarea{width:100%;min-height:75px;resize:vertical}input[type=radio],input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;vertical-align:middle;margin:0 8px 0 0}.options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}.option{padding:9px 12px;border:1px solid var(--line);border-radius:7px;background:white;cursor:pointer}.option:has(input:checked){border-color:var(--accent);background:#edf4ff}.layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:20px;max-width:1320px;margin:auto;padding:20px}aside,section.card{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}aside{position:sticky;top:12px;align-self:start;max-height:90vh;overflow:auto;padding:14px}#list{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#list button{padding:5px}#list button.active{border:2px solid var(--accent)}#list button.complete{background:#e4f5ed}#list button.partial{background:#fff0cd}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}.candidate{background:#f7f9fc;border:1px solid var(--line);padding:14px;border-radius:8px}.localtext{font-size:28px;font-weight:650}.sentence{font-size:21px;overflow-wrap:anywhere;line-height:1.9;user-select:text}mark{background:#ffe394}.prompt{padding:14px;background:#edf4ff;border-left:4px solid var(--accent)}.notice{padding:10px 14px;background:#e8f6ef;white-space:pre-wrap;border-radius:7px}.error{background:#fff0df;color:#8b4218}.warning{padding:10px;background:#fff5df;color:#775415;border-radius:7px}audio{width:100%;margin:8px 0}label.block{display:block;margin:12px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere}#historyContent{background:#f8f9fc;padding:14px}#evidenceList article{border:1px solid var(--line);padding:10px;margin:8px 0}.badge{background:#edf4ff;padding:4px 10px;border-radius:16px}progress{width:100%}.spacer{margin-top:15px}[hidden]{display:none!important}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fb6ef;outline-offset:2px}@media(max-width:850px){.layout{display:block;padding:12px}aside{position:static;max-height:220px}#list{grid-template-columns:repeat(12,1fr)}.pair{grid-template-columns:1fr}header{padding:16px}}
+
+.evidenceChar{font:inherit;line-height:inherit;display:inline;padding:0 1px;border:0;border-radius:3px;background:transparent;color:inherit;cursor:pointer}.evidenceChar:hover{background:#dbeafe}.evidenceChar.selected{background:#b8d5ff;box-shadow:inset 0 -2px #245cb5}.sentence mark{padding:0 1px}.selectionHint{min-height:3em;color:#245cb5}
+</style></head><body>
+<header><h1>idea1 原120条 · 局部发音 → 上下文复标 <span class="badge">v2</span></h1>
+<p class="muted">音频已内嵌，可离线使用。新版答案独立保存；旧版114条已确认与6条草稿只作为历史，不自动成为新版金标。</p>
+<div class="row"><button id="exportJson" class="primary">导出 v2 标注 JSON</button><button id="importJson">导入旧 JSON / v2 进度</button><input id="importFile" type="file" accept=".json" hidden><label>标注人 <input id="annotator" type="text" maxlength="300" placeholder="姓名或代号"></label><span id="storageStatus" class="small"></span></div>
+<p class="small muted">已内置原120条历史标注，首次可直接从第1条开始。刷新恢复本机进度；跨设备用v2 JSON。导入旧JSON仅更新历史资料，不会把旧答案填入本轮。</p>
+<div id="notice" class="notice" role="status" hidden></div>
+</header>
+<main class="layout"><aside><h3>复标进度</h3><div id="progressText"></div><progress id="progress" max="120" value="0"></progress><p id="historyCounts" class="small"></p>
+<div class="row"><input id="jump" type="number" min="1" max="120" style="width:90px" placeholder="编号"><button id="jumpButton">跳转</button></div><button id="nextPending" class="spacer">从下一条未完成继续</button><div id="list" class="spacer"></div></aside>
+<div><div class="row"><strong id="position"></strong><span id="recordStatus" class="badge"></span><button id="previous">上一条</button><button id="next">下一条</button></div>
+<section class="card spacer"><h2>播放目标附近的声音</h2><p id="localInfo"></p><audio id="audio" controls preload="metadata"></audio>
+<div class="row"><button id="playLocal" class="primary">播放局部音频</button><button id="playFull">播放完整音频（记录辅助听音）</button><button id="pause">暂停</button></div>
+<div id="speedOptions" class="options"></div><p id="playMode" class="small muted"></p><p class="small muted">首次进入优先加载局部音频，按播放按钮即可听。实际播放范围、整段辅助听音和查看历史的时点都会记录。</p>
+</section>
+<section class="card" id="stage1"><h2>第一阶段 · 发音是否相容？</h2>
+<p class="prompt">请结合实际听感、口音和连读，分别判断两个候选能否解释这段发音。即使某个词放在句子里不通顺，也先按听到的声音作答。若声音不清、定位不准或你不熟悉这种读法，可以选“无法确定”。</p>
+<div class="pair"><div class="candidate"><b>候选 A · 局部文字</b><div id="localA" class="localtext"></div><div id="s1A" class="options"></div></div>
+<div class="candidate"><b>候选 B · 局部文字</b><div id="localB" class="localtext"></div><div id="s1B" class="options"></div></div></div>
+<p class="small muted">同音只描述两种候选的读音关系；仍需听音判断是否说出了这个共同读音。近音须分别判断。空候选询问该词或该次重复是否确实没有说出。</p>
+<b>局部音频与定位是否足以判断？</b><div id="localQuality" class="options"></div>
+<label class="block">定位不准／截断／不熟悉读法等说明（可选）<textarea id="localIssue"></textarea></label>
+<label class="block">本阶段简短听感、实际读音（可选）<textarea id="heardNote"></textarea></label>
+<b>本轮发音判断置信度</b><div id="s1Confidence" class="options"></div><p id="s1Summary"></p>
+<p class="small muted">完成本阶段必填：A、B两侧判断、局部定位情况、发音置信度；须先听音，或明确标记局部不可判断。未完成的填写会自动保存为草稿。</p>
+<button id="submitStage1" class="primary">保存第一阶段，开放上下文</button><p id="stage1Notice" class="notice" role="status" aria-live="polite" hidden></p><p class="small muted">首次答案会固定保留。之后纠正误操作会另存修订记录；已看过的上下文不能撤销，记录会保留。</p>
+</section>
+<section class="card" id="stage2" hidden><h2>第二阶段 · 上下文能否区分？</h2>
+<p class="prompt">结合现在可见的语境，有没有具体线索能够支持或排除某个候选？请区分“读起来更自然”和“语境足以区分”。如果只能看出这里是人名，却无法确定名字用哪个字，请选“线索不足”。</p>
+<p id="contextScope" class="muted"></p><p id="asrVisibility" class="small muted"></p>
+<p class="prompt">这两句用来找具体线索。若有：点线索的第一个字，再点最后一个字，确认蓝色片段后点“添加这段证据”。若没有：不用选字，直接在下方选“线索不足”。黄色字是待判断位置，不能拿它证明自己。</p>
+<div class="pair"><div class="candidate"><b>候选 A · 完整单句</b><p id="fullA" class="sentence"></p><p id="selectionA" class="small selectionHint" aria-live="polite"></p><button id="captureA" disabled>添加这段证据</button></div>
+<div class="candidate"><b>候选 B · 完整单句</b><p id="fullB" class="sentence"></p><p id="selectionB" class="small selectionHint" aria-live="polite"></p><button id="captureB" disabled>添加这段证据</button></div></div>
+<p id="quoteNotice" class="notice" role="status" aria-live="polite" hidden></p><div id="evidenceList"></div>
+<p class="small muted">两份转录是同一录音的候选视图，不是两份独立佐证。只判断高亮差异；争议文字自身不能证明自己正确。</p>
+<b>上下文结论（必选）</b><div id="contextJudgment" class="options"></div><b>依据来源（必选）</b><div id="evidenceSource" class="options"></div>
+<p class="small muted">选“文字线索”：须添加至少一处争议位置以外的原句引文；只填简短理由不算添加引文。选“整段听音”：若结论是线索不足或两者各有解释，勾选听感即可；若要支持或排除某个候选，还须记录具体听音线索或音频位置。选“文字与听音”：两类依据都须填写。没有具体区分线索可选“线索不足”＋“没有可区分线索”，仍可在综合判断中记录你的倾向。</p>
+<div id="textEvidence"><p>上方点选即可添加证据；也可直接在此输入原句中的连续片段。</p><div id="quoteView" class="options"></div><label class="block">原句证据片段<input id="quoteInput" type="text" style="width:100%"></label><button id="addQuote">添加原句证据</button></div>
+<div id="audioEvidence"><b>听起来有什么情况？（可多选）</b><div id="hearingTags" class="options"></div>
+<p class="small muted">方言、重叠、模糊不清等只记录听音情况，不代表某个候选正确。没有具体区分线索时可以只勾选，不必写一段听感。</p>
+<label class="block">补充听感（可选，原有文字保留）<textarea id="audioHeard" placeholder="如需补充具体读音或其他情况，可在这里填写"></textarea></label>
+<label class="block">音频证据位置（可选，完整音频秒数）<input id="audioStart" type="number" min="0" step=".01" placeholder="开始"> 至 <input id="audioEnd" type="number" min="0" step=".01" placeholder="结束"></label>
+<p class="small muted">若选择“仅支持A／仅支持B／双方均冲突”，且依据来源含听音，需要补充具体听音线索或上述起止位置，二选一。</p></div>
+<label class="block">简短理由（有区分结论时必填）<textarea id="contextReason"></textarea></label><b>本轮上下文判断置信度</b><div id="s2Confidence" class="options"></div>
+<h3>给定完整可用信息后的综合判断</h3><div id="integratedMode" class="options"></div>
+<div class="pair"><div><b>候选 A</b><div id="integratedA" class="options"></div></div><div><b>候选 B</b><div id="integratedB" class="options"></div></div></div>
+<label class="block">综合判断说明（例如：局部不确定，整句后倾向B）<textarea id="integratedNotes"></textarea></label>
+<p class="small muted">完成本阶段必填：上下文结论、依据来源、上下文置信度、综合判断（同第一阶段，或分别选择A/B）。仅支持一侧或双方均冲突时，还须填写具体依据及简短理由。综合判断说明可选。未完成的填写会自动保存为草稿，也可导出。</p>
+<button id="submitStage2" class="primary">保存第二阶段与综合判断</button><p id="stage2Notice" class="notice" role="status" aria-live="polite" hidden></p>
+</section>
+<section class="card" id="comparison" hidden><h2>本轮与旧版对照</h2><div id="comparisonText"></div><p class="small muted">旧版结论可能混合发音与语义，仅供对照。首次答案与后来修改分别存储。</p></section>
+<section class="card"><h2>历史资料与描述字段</h2><p class="small muted">首次作答时默认折叠。主动提前查看可以继续作答，但会记录查看时点；已有整段听音经验本身无法由页面消除。</p>
+<button id="toggleHistory">查看历史资料（记录查看时点）</button><div id="historyContent" hidden></div>
+<div id="descriptionEditor" hidden><h3>沿用或补充描述</h3><label class="option"><input id="inheritLegacy" type="checkbox">沿用旧版备注、听感拼音、口音、听清程度与风险等描述；不沿用旧判断或旧置信度作为本轮答案</label>
+<p class="small muted">所有原字段始终原样保存在历史资料中。下面仅保存补充或更正；旧版置信度标为“旧版整段判断置信度”。</p><div id="descriptionFields"></div><b>补充现象标签</b><div id="tags" class="options"></div><label class="block">追加说明<textarea id="notesAppend"></textarea></label></div>
+</section><p class="muted small">v2自动保存键与导出文件名独立。只完成第一阶段也可导出；不会覆盖原页面或原标注。</p></div></main>
+<script id="dataset" type="application/json">__DATA__</script><script id="history-seed" type="application/json">__HISTORY__</script>
+<script>__OLD_CORE__</script><script>__CORE__</script><script>__APP__</script>
+</body></html>
